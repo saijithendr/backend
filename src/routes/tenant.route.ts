@@ -1,4 +1,4 @@
-import UserController from '@Controllers/tenant.controller';
+import TenantController from '@Controllers/tenant.controller';
 import Auth from '@Middlewares/auth.middleware';
 import express from 'express';
 const router = express.Router();
@@ -6,12 +6,28 @@ const router = express.Router();
 // Request schema
 const TenantSchema = {
 	name: { type: 'string' },
-	description: { type: 'string' },
-	image: { type: 'string', optional: true },
+	contactEmail: { type: 'string' },
+	contactPhone: { type: 'string' },
 };
 
 router.post('/', new Auth(TenantSchema).validate, async (req, res) => {
-	await UserController.checkTenant(req, res);
+	await TenantController.createTenant(req, res);
+});
+
+router.get('/', async (req, res) => {
+	await TenantController.getTenants(req, res);
+});
+
+router.get('/:id', async (req, res) => {
+	await TenantController.getTenantById(req, res);
+});
+
+router.put('/:id', new Auth(TenantSchema).validate, async (req, res) => {
+	await TenantController.updateTenant(req, res);
+});
+
+router.delete('/:id', async (req, res) => {
+	await TenantController.deleteTenant(req, res);
 });
 
 export default router;

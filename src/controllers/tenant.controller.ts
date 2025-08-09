@@ -1,20 +1,97 @@
-// import Logger from '@Middlewares/logger.middleware';
+import { Tenant } from '@TypeOrmModels/tenant';
+import { RepositoryBase } from '@TypeOrmRepository/base.repository';
 import { SystemHelper } from '@Utility/system-helper';
 import { Request, Response } from 'express';
+import EventController from './event.controller';
 
-export default class UserController {
-	constructor() {}
-
-	public static async checkTenant(req: Request, res: Response) {
+export default class TenantController {
+	static async createTenant(req: Request, res: Response) {
 		try {
-			const x = Math.random();
-			if (x != 10) {
-				return SystemHelper.sendResponse(req, res, 200, { response: 'responsedata' });
+			const { name, contactEmail, contactPhone } = req.body;
+
+			// Check if tenant with same name exists
+			const existingTenant = await RepositoryBase.getResourceById(Tenant, { name });
+
+			if (existingTenant) {
+				return res.status(409).json({ message: 'Tenant with this name already exists' });
 			}
-		} catch (err) {
-			return SystemHelper.throwError(req, res, 404, 'Error Mesage', 'INVALID_USER', { errorMeta: 'asd' });
+
+			let tenant = new Tenant();
+			tenant.name = name;
+			tenant.contactEmail = contactEmail;
+			tenant.contactPhone = contactPhone;
+
+			tenant = await RepositoryBase.save(Tenant, tenant);
+
+			// TODO: trigger events
+			await EventController.createEvent({ eventType: 'tenant_creation', metaData: tenant });
+
+			return SystemHelper.sendResponse(req, res, 200, { tenant });
+		} catch (err: any) {
+			return SystemHelper.throwError(req, res, 404, 'Failed to create tenant', 'INVALID_REQUEST', { errorMeta: err.message });
 		}
-		// business logic
-		return SystemHelper.sendResponse(req, res, 200, { response: 'responsedata' });
+	}
+
+	static async getTenants(req: Request, res: Response) {
+		try {
+			const page = parseInt(req.query.page as string) || 1;
+			const limit = parseInt(req.query.limit as string) || 10;
+			const skip = (page - 1) * limit;
+
+			const tenants = await RepositoryBase.getResources(Tenant, { skip, take: limit });
+
+			return SystemHelper.sendResponse(req, res, 200, { page, limit, data: tenants });
+		} catch (err: any) {
+			return SystemHelper.throwError(req, res, 404, 'Failed to fetch tenants', 'INVALID_REQUEST', { errorMeta: err.message });
+		}
+	}
+
+	static async getTenantById(req: Request, res: Response) {
+		try {
+			const { id } = req.params;
+			const tenant = await RepositoryBase.getResourceById(Tenant, { id });
+
+			if (!tenant) {
+				return SystemHelper.throwError(req, res, 404, 'Tenant not found', 'INVALID_REQUEST', { errorMeta: id });
+			}
+			return SystemHelper.sendResponse(req, res, 200, { tenant });
+		} catch (err: any) {
+			return SystemHelper.throwError(req, res, 404, 'Failed to fetch tenants', 'INVALID_REQUEST', { errorMeta: err.message });
+		}
+	}
+
+	static async updateTenant(req: Request, res: Response) {
+		try {
+			const { id } = req.params;
+			const { name, contactEmail, contactPhone } = req.body;
+
+			let tenant = await RepositoryBase.getResourceById(Tenant, { id: id });
+			if (!tenant) return res.status(404).json({ message: 'Tenant not found' });
+
+			tenant.name = name ?? tenant.name;
+			tenant.contactEmail = contactEmail ?? tenant.contactEmail;
+			tenant.contactPhone = contactPhone ?? tenant.contactPhone;
+
+			tenant = await RepositoryBase.update(Tenant, id, tenant);
+			return SystemHelper.sendResponse(req, res, 200, { tenant });
+		} catch (err: any) {
+			return SystemHelper.throwError(req, res, 404, 'Failed to update tenants', 'INVALID_REQUEST', { errorMeta: err.message });
+		}
+	}
+
+	static async deleteTenant(req: Request, res: Response) {
+		try {
+			const { id } = req.params;
+
+			const tenant = await RepositoryBase.getResourceById(Tenant, { id });
+			if (!tenant) return res.status(404).json({ message: 'Tenant not found' });
+
+			tenant.deleted = true;
+
+			await RepositoryBase.update(Tenant, id, tenant);
+			return SystemHelper.sendResponse(req, res, 200, { message: 'Tenant deleted successfully' });
+		} catch (err: any) {
+			return SystemHelper.throwError(req, res, 404, 'Failed to delete tenant', 'INVALID_REQUEST', { errorMeta: err.message });
+		}
 	}
 }

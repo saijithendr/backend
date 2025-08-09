@@ -1,18 +1,14 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, Column } from 'typeorm';
+import { TenantBaseModel } from './base';
 
-@Entity()
-export class Hospital {
-	@PrimaryGeneratedColumn()
-	id: number;
-
+@Entity({ name: 'hospitals' })
+export class Hospital extends TenantBaseModel {
 	@Column()
-	name: string;
+	name!: string;
 
-	@Column()
-	description?: number;
+	@Column({ nullable: true })
+	description!: string;
 
-	constructor() {
-		this.id = 0;
-		this.name = '';
-	}
+	@Column({ nullable: true })
+	licenseNumber!: string;
 }

@@ -3,7 +3,7 @@ import { MongooseBaseRepository } from '@MongooseRepository/base.repository';
 
 export default class EventController {
 	public static async getEvents(): Promise<IEvent[]> {
-		return await MongooseBaseRepository.getResources(Event, { eventType: 'LOGIN' }, { skip: 0, limit: 5 });
+		return await MongooseBaseRepository.getResources(Event, { eventType: 'tenant_creation' }, { skip: 0, limit: 5 });
 	}
 
 	public static async getEventById(id: string): Promise<IEvent | null> {

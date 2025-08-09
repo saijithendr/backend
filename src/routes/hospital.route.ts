@@ -4,7 +4,14 @@ import { SystemHelper } from '@Utility/system-helper';
 import express from 'express';
 const router = express.Router();
 
-router.get('/', async (req, res) => {
+// Request schema
+const HospitalSchema = {
+	name: { type: 'string' },
+	description: { type: 'string' },
+	image: { type: 'string', optional: true },
+};
+
+router.get('/', new Auth(HospitalSchema).validate, async (req, res) => {
 	try {
 		const info = await HospitalController.getHospitals();
 		SystemHelper.sendResponse(req, res, 200, { info: info });

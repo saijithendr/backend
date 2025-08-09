@@ -1,6 +1,5 @@
 import HospitalController from '@Controllers/hospital.controller';
 import Auth from '@Middlewares/auth.middleware';
-import { SystemHelper } from '@Utility/system-helper';
 import express from 'express';
 const router = express.Router();
 
@@ -11,13 +10,24 @@ const HospitalSchema = {
 	image: { type: 'string', optional: true },
 };
 
-router.get('/', new Auth(HospitalSchema).validate, async (req, res) => {
-	try {
-		const info = await HospitalController.getHospitals();
-		SystemHelper.sendResponse(req, res, 200, { info: info });
-	} catch (err) {
-		SystemHelper.throwError(req, res, 404, 'Error Mesage', 'INVALID_USER', { errorMeta: err });
-	}
+router.post('/', new Auth(HospitalSchema).validate, async (req, res) => {
+	await HospitalController.createHospital(req, res);
+});
+
+router.get('/', async (req, res) => {
+	await HospitalController.getHospitals(req, res);
+});
+
+router.get('/:id', async (req, res) => {
+	await HospitalController.getHospitalById(req, res);
+});
+
+router.put('/:id', new Auth(HospitalSchema).validate, async (req, res) => {
+	await HospitalController.updateHospital(req, res);
+});
+
+router.delete('/:id', async (req, res) => {
+	await HospitalController.deleteHospital(req, res);
 });
 
 export default router;

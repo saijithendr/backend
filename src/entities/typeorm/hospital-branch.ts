@@ -4,6 +4,9 @@ import { TenantBaseModel } from './base';
 
 @Entity({ name: 'hospital_branches' })
 export class HospitalBranch extends TenantBaseModel {
+	@Column()
+	hospitalId!: string;
+
 	@ManyToOne(() => Hospital)
 	@JoinColumn({ name: 'hospitalId' })
 	hospital!: Hospital;

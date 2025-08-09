@@ -2,7 +2,7 @@ import { AppDataSource } from 'src/database/type-orm-data-source';
 import { DeepPartial, EntityTarget, FindManyOptions, FindOptionsWhere, ObjectLiteral, Repository } from 'typeorm';
 
 export class RepositoryBase {
-	private static getRepository<T extends ObjectLiteral>(entity: EntityTarget<T>): Repository<T> {
+	public static getRepository<T extends ObjectLiteral>(entity: EntityTarget<T>): Repository<T> {
 		return AppDataSource.getRepository(entity);
 	}
 

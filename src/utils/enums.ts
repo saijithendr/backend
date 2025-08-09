@@ -4,3 +4,10 @@ export enum Env {
 	Stagging = 'STAGGING',
 	Prod = 'PROD',
 }
+
+export enum TokenStatus {
+	WAITING = 'waiting',
+	CALLED = 'called',
+	COMPLETED = 'completed',
+	CANCELLED = 'cancelled',
+}

@@ -1,0 +1,32 @@
+version: '3.3'
+
+services:
+  postgres:
+    container_name: swasthiq-postgres
+    image: postgres
+    ports:
+      - '5462:5432'
+    environment:
+      POSTGRES_PASSWORD: swasthiqsecretpassword
+      POSTGRES_DB: swasthiq
+    volumes:
+      - type: volume
+        source: postgres
+        target: /var/lib/postgresql/data
+
+  mongodb:
+    container_name: swasthiq-mongo
+    image: mongo
+    ports:
+      - '47017:27017'
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: rootpassword
+    volumes:
+      - type: volume
+        source: mongodb
+        target: /data/db
+
+volumes:
+  postgres:
+  mongodb:

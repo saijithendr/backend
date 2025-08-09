@@ -26,8 +26,14 @@
 			"@Controllers": ["src/controllers"],
 			"@Middlewares/*": ["src/middlewares/*"],
 			"@Middlewares": ["src/middlewares"],
-			"@Models/*": ["src/model/*"],
-			"@Models": ["src/model"],
+			"@TypeOrmRepository/*": ["src/repositories/typeorm/*"],
+			"@TypeOrmRepository": ["src/repositories/typeorm"],
+			"@TypeOrmModels/*": ["src/entities/typeorm/*"],
+			"@TypeOrmModels": ["src/entities/typeorm"],
+			"@MongooseRepository/*": ["src/repositories/mongoose/*"],
+			"@MongooseRepository": ["src/repositories/mongoose"],
+			"@MongooseModels/*": ["src/entities/mongoose/*"],
+			"@MongooseModels": ["src/entities/mongoose"],
 			"@Routes/*": ["src/routes/*"],
 			"@Routes": ["src/routes"],
 			"@Helpers/*": ["src/helpers/*"],
@@ -36,7 +42,7 @@
 			"@Utility": ["src/utils"]
 		}
 	},
-	"include": ["./src/**/*.ts", "./src/index.html", "./src/swagger.json"],
+	"include": ["./src/**/*.ts", "./src/index.html", "./src/swagger.json", "src/app.ts"],
 	"exclude": ["node_modules"]
 	// TODO: include unit test framework
 }

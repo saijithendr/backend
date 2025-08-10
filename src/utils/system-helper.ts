@@ -1,5 +1,4 @@
 import API, { OutGoingResponseType } from '@Middlewares/api.middleware';
-import Auth from '@Middlewares/auth.middleware';
 import { EventListener } from '@Utility/event-listener';
 import { Request, Response } from 'express';
 import moment from 'moment';

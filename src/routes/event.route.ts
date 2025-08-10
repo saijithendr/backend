@@ -1,5 +1,4 @@
 import EventController from '@Controllers/event.controller';
-import Auth from '@Middlewares/auth.middleware';
 import { SystemHelper } from '@Utility/system-helper';
 import express from 'express';
 const router = express.Router();

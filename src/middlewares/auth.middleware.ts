@@ -3,7 +3,7 @@ import { SystemHelper } from '@Utility/system-helper';
 import { NextFunction, Request, Response } from 'express';
 import Validator, { ValidationError } from 'fastest-validator';
 
-export default class Auth {
+class Auth {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	requestSchema: any;
 	defaultAuthCheck: boolean = true;
@@ -37,4 +37,8 @@ export default class Auth {
 
 		return returnValue;
 	}
+}
+
+export function auth(schema: object) {
+	return new Auth(schema).validate;
 }

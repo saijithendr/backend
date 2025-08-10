@@ -1,5 +1,5 @@
 import PatientDiagnosisController from '@Controllers/patient-diagnosis.controller';
-import Auth from '@Middlewares/auth.middleware';
+import { auth } from '@Middlewares/auth.middleware';
 import express from 'express';
 const router = express.Router();
 
@@ -10,7 +10,7 @@ const DiagnosisSchema = {
 	notes: { type: 'string', optional: true },
 };
 
-router.post('/', new Auth(DiagnosisSchema).validate, async (req, res) => {
+router.post('/', auth(DiagnosisSchema), async (req, res) => {
 	await PatientDiagnosisController.createDiagnosis(req, res);
 });
 
@@ -22,7 +22,7 @@ router.get('/:id', async (req, res) => {
 	await PatientDiagnosisController.getDiagnosisById(req, res);
 });
 
-router.put('/:id', new Auth(DiagnosisSchema).validate, async (req, res) => {
+router.put('/:id', auth(DiagnosisSchema), async (req, res) => {
 	await PatientDiagnosisController.updateDiagnosis(req, res);
 });
 

@@ -1,5 +1,5 @@
 import TenantController from '@Controllers/tenant.controller';
-import Auth from '@Middlewares/auth.middleware';
+import { auth } from '@Middlewares/auth.middleware';
 import express from 'express';
 const router = express.Router();
 
@@ -10,7 +10,7 @@ const TenantSchema = {
 	contactPhone: { type: 'string' },
 };
 
-router.post('/', new Auth(TenantSchema).validate, async (req, res) => {
+router.post('/', auth(TenantSchema), async (req, res) => {
 	await TenantController.createTenant(req, res);
 });
 
@@ -22,7 +22,7 @@ router.get('/:id', async (req, res) => {
 	await TenantController.getTenantById(req, res);
 });
 
-router.put('/:id', new Auth(TenantSchema).validate, async (req, res) => {
+router.put('/:id', auth(TenantSchema), async (req, res) => {
 	await TenantController.updateTenant(req, res);
 });
 

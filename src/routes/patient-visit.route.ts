@@ -1,5 +1,5 @@
 import PatientVisitController from '@Controllers/patient-visit.controller';
-import Auth from '@Middlewares/auth.middleware';
+import { auth } from '@Middlewares/auth.middleware';
 import express from 'express';
 const router = express.Router();
 
@@ -13,7 +13,7 @@ const PatientVisitSchema = {
 	status: { type: 'string', optional: true }, // e.g. scheduled, completed, canceled
 };
 
-router.post('/', new Auth(PatientVisitSchema).validate, async (req, res) => {
+router.post('/', auth(PatientVisitSchema), async (req, res) => {
 	await PatientVisitController.createPatientVisit(req, res);
 });
 
@@ -25,7 +25,7 @@ router.get('/:id', async (req, res) => {
 	await PatientVisitController.getPatientVisitById(req, res);
 });
 
-router.put('/:id', new Auth(PatientVisitSchema).validate, async (req, res) => {
+router.put('/:id', auth(PatientVisitSchema), async (req, res) => {
 	await PatientVisitController.updatePatientVisit(req, res);
 });
 

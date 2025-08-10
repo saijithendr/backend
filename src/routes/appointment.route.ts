@@ -1,5 +1,5 @@
 import AppointmentController from '@Controllers/appointment.controller';
-import Auth from '@Middlewares/auth.middleware';
+import { auth } from '@Middlewares/auth.middleware';
 import express from 'express';
 
 const router = express.Router();
@@ -15,7 +15,7 @@ const AppointmentSchema = {
 	status: { type: 'string', enum: ['scheduled', 'completed', 'cancelled', 'no-show'], optional: true },
 };
 
-router.post('/', new Auth(AppointmentSchema).validate, async (req, res) => {
+router.post('/', auth(AppointmentSchema), async (req, res) => {
 	await AppointmentController.createAppointment(req, res);
 });
 
@@ -27,7 +27,7 @@ router.get('/:id', async (req, res) => {
 	await AppointmentController.getAppointmentById(req, res);
 });
 
-router.put('/:id', new Auth(AppointmentSchema).validate, async (req, res) => {
+router.put('/:id', auth(AppointmentSchema), async (req, res) => {
 	await AppointmentController.updateAppointment(req, res);
 });
 

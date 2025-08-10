@@ -1,5 +1,5 @@
 import HospitalBranchController from '@Controllers/hospital-branch.controller';
-import Auth from '@Middlewares/auth.middleware';
+import { auth } from '@Middlewares/auth.middleware';
 import express from 'express';
 const router = express.Router();
 
@@ -16,7 +16,7 @@ const HospitalBranchSchema = {
 	postalCode: { type: 'string' },
 };
 
-router.post('/', new Auth(HospitalBranchSchema).validate, async (req, res) => {
+router.post('/', auth(HospitalBranchSchema), async (req, res) => {
 	await HospitalBranchController.createBranch(req, res);
 });
 
@@ -28,7 +28,7 @@ router.get('/:id', async (req, res) => {
 	await HospitalBranchController.getBranchById(req, res);
 });
 
-router.put('/:id', new Auth(HospitalBranchSchema).validate, async (req, res) => {
+router.put('/:id', auth(HospitalBranchSchema), async (req, res) => {
 	await HospitalBranchController.updateBranch(req, res);
 });
 

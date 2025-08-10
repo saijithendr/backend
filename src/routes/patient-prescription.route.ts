@@ -1,5 +1,5 @@
 import PatientPrescriptionController from '@Controllers/patient-prescription.controller';
-import Auth from '@Middlewares/auth.middleware';
+import { auth } from '@Middlewares/auth.middleware';
 import express from 'express';
 const router = express.Router();
 
@@ -11,7 +11,7 @@ const PrescriptionSchema = {
 	duration: { type: 'string', optional: true }, // e.g. '5 days'
 };
 
-router.post('/', new Auth(PrescriptionSchema).validate, async (req, res) => {
+router.post('/', auth(PrescriptionSchema), async (req, res) => {
 	await PatientPrescriptionController.createPrescription(req, res);
 });
 
@@ -23,7 +23,7 @@ router.get('/:id', async (req, res) => {
 	await PatientPrescriptionController.getPrescriptionById(req, res);
 });
 
-router.put('/:id', new Auth(PrescriptionSchema).validate, async (req, res) => {
+router.put('/:id', auth(PrescriptionSchema), async (req, res) => {
 	await PatientPrescriptionController.updatePrescription(req, res);
 });
 

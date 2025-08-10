@@ -1,5 +1,6 @@
 import RoleController from '@Controllers/role.controller';
-import Auth from '@Middlewares/auth.middleware';
+import { adminAuthMiddleware } from '@Middlewares/admin-auth.middleware';
+import { auth } from '@Middlewares/auth.middleware';
 import express from 'express';
 
 const router = express.Router();
@@ -11,7 +12,7 @@ const RoleSchema = {
 	permissions: { type: 'array', items: { type: 'string' }, optional: true },
 };
 
-router.post('/', new Auth(RoleSchema).validate, async (req, res) => {
+router.post('/', auth(RoleSchema), adminAuthMiddleware, async (req, res) => {
 	await RoleController.createRole(req, res);
 });
 
@@ -23,7 +24,7 @@ router.get('/:id', async (req, res) => {
 	await RoleController.getRoleById(req, res);
 });
 
-router.put('/:id', new Auth(RoleSchema).validate, async (req, res) => {
+router.put('/:id', auth(RoleSchema), async (req, res) => {
 	await RoleController.updateRole(req, res);
 });
 

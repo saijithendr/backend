@@ -31,3 +31,14 @@ export enum SubscriptionStatus {
 	CANCELED = 'canceled',
 	EXPIRED = 'expired',
 }
+
+export enum AdminUserRole {
+	SUPER_ADMIN = 'super_admin',
+	SUPPORT_ADMIN = 'support_admin',
+	SUPPORT = 'support',
+}
+
+export enum AdminUserStatus {
+	ACTIVE = 'active',
+	SUSPENDED = 'suspended',
+}

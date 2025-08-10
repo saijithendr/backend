@@ -1,5 +1,5 @@
 import UserAccessController from '@Controllers/user-access.controller';
-import Auth from '@Middlewares/auth.middleware';
+import { auth } from '@Middlewares/auth.middleware';
 import express from 'express';
 
 const router = express.Router();
@@ -12,7 +12,7 @@ const UserAccessSchema = {
 	branchId: { type: 'string', optional: true },
 };
 
-router.post('/', new Auth(UserAccessSchema).validate, async (req, res) => {
+router.post('/', auth(UserAccessSchema), async (req, res) => {
 	await UserAccessController.assignAccess(req, res);
 });
 
@@ -24,7 +24,7 @@ router.get('/:id', async (req, res) => {
 	await UserAccessController.getUserAccessById(req, res);
 });
 
-router.put('/:id', new Auth(UserAccessSchema).validate, async (req, res) => {
+router.put('/:id', auth(UserAccessSchema), async (req, res) => {
 	await UserAccessController.updateUserAccess(req, res);
 });
 

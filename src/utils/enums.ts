@@ -11,3 +11,23 @@ export enum TokenStatus {
 	COMPLETED = 'completed',
 	CANCELLED = 'cancelled',
 }
+
+export enum BillingCycle {
+	MONTHLY = 'monthly',
+	QUARTERLY = 'quarterly',
+	YEARLY = 'yearly',
+	NONE = 'none',
+}
+
+export enum SubscriptionPlanType {
+	PAY_PER_USE = 'pay_per_use',
+	RECURRING = 'recurring',
+	CUSTOM = 'custom',
+}
+
+export enum SubscriptionStatus {
+	ACTIVE = 'active',
+	PENDING = 'pending',
+	CANCELED = 'canceled',
+	EXPIRED = 'expired',
+}

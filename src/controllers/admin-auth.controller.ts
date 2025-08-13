@@ -4,13 +4,14 @@ import { AdminUser } from '@TypeOrmModels/admin-user';
 import { AdminUserSession } from '@TypeOrmModels/admin-user-session';
 import { SystemHelper } from '@Utility/system-helper';
 import { generateJwtToken } from '@Utility/jwt-helper';
-import { AdminUserStatus } from '@Utility/enums';
+import { AdminUserRole, AdminUserStatus } from '@Utility/enums';
 import { AdminUserAccess } from '@TypeOrmModels/admin-user-access';
 import { Constants } from '@Utility/constants';
 import { Messages } from '@Utility/messages';
 import { AdminRole } from '@TypeOrmModels/admin-role';
 import { AdminAuthRepository } from '@TypeOrmRepository/admin-auth.repository';
 import { EncryptTransformer } from '@Helpers/encryption/transformer';
+import { PlatformAdminPermissionsList, PlatformPermissionsList } from '@Utility/permissions-list';
 
 export default class AdminAuthController {
 	static async register(req: Request, res: Response) {
@@ -40,11 +41,18 @@ export default class AdminAuthController {
 			adminUserAccess.passwordLastUpdatedAt = new Date();
 			adminUserAccess = await RepositoryBase.save(AdminUserAccess, adminUserAccess);
 
+			let permissions: string[] = [];
+
+			// map permissions based on roles
+			if (role == AdminUserRole.SUPER_ADMIN) {
+				permissions = Object.values({ ...PlatformAdminPermissionsList, ...PlatformPermissionsList });
+			}
+
 			// admin user role
 			let adminUserRole = new AdminRole();
 			adminUserRole.adminUserId = adminUser.id;
 			adminUserRole.name = role;
-			adminUserRole.permissions = [];
+			adminUserRole.permissions = permissions;
 			adminUserRole = await RepositoryBase.save(AdminRole, adminUserRole);
 
 			return SystemHelper.sendResponse(req, res, 201, {
@@ -97,10 +105,13 @@ export default class AdminAuthController {
 			session = await RepositoryBase.save(AdminUserSession, session);
 
 			await RepositoryBase.update(AdminUser, user.id, { lastLogin: new Date() });
-			const token = generateJwtToken({ userId: user.id, sessionId: session.id });
+			const token = generateJwtToken({ userId: user.id, sessionId: session.id, roleName: user.roleName, roleId: user.roleId });
 
 			// TODO: send required permissions for role, If planed
-			return SystemHelper.sendResponse(req, res, 200, { token, user: { id: user.id, name: user.name, email: user.email } });
+			return SystemHelper.sendResponse(req, res, 200, {
+				token,
+				user: { id: user.id, name: user.name, email: user.email, permissions: user.permissions },
+			});
 		} catch (err: any) {
 			return SystemHelper.throwError(req, res, 500, 'Login failed', Constants.ErrorCodes.SERVICE_ERROR, { errorMeta: err.message });
 		}

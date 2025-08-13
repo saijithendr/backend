@@ -9,6 +9,7 @@ export class AdminAuthRepository extends RepositoryBase {
                             au.email,
                             ar.id as "roleId",
                             ar.name as "roleName",
+                            ar.permissions,
                             aa.password
                           from admin_users au
                           join admin_user_access aa on au.id = aa."adminUserId"

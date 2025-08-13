@@ -9,7 +9,7 @@ export class AdminRole extends BaseModel {
 	@Column({})
 	name!: string;
 
-	@Column('simple-array', { nullable: true })
+	@Column('text', { array: true, nullable: true })
 	permissions!: string[];
 
 	@Column()

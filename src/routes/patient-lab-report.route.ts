@@ -1,5 +1,5 @@
 import PatientLabReportController from '@Controllers/patient-lab-report.controller';
-import { auth } from '@Middlewares/auth.middleware';
+import { validateRequest } from '@Middlewares/auth.middleware';
 import express from 'express';
 const router = express.Router();
 
@@ -11,7 +11,7 @@ const LabReportSchema = {
 	notes: { type: 'string', optional: true },
 };
 
-router.post('/', auth(LabReportSchema), async (req, res) => {
+router.post('/', validateRequest(LabReportSchema), async (req, res) => {
 	await PatientLabReportController.createLabReport(req, res);
 });
 
@@ -23,7 +23,7 @@ router.get('/:id', async (req, res) => {
 	await PatientLabReportController.getLabReportById(req, res);
 });
 
-router.put('/:id', auth(LabReportSchema), async (req, res) => {
+router.put('/:id', validateRequest(LabReportSchema), async (req, res) => {
 	await PatientLabReportController.updateLabReport(req, res);
 });
 

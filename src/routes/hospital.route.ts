@@ -1,5 +1,5 @@
 import HospitalController from '@Controllers/hospital.controller';
-import { auth } from '@Middlewares/auth.middleware';
+import { validateRequest } from '@Middlewares/auth.middleware';
 import express from 'express';
 const router = express.Router();
 
@@ -10,7 +10,7 @@ const HospitalSchema = {
 	image: { type: 'string', optional: true },
 };
 
-router.post('/', auth(HospitalSchema), async (req, res) => {
+router.post('/', validateRequest(HospitalSchema), async (req, res) => {
 	await HospitalController.createHospital(req, res);
 });
 
@@ -22,7 +22,7 @@ router.get('/:id', async (req, res) => {
 	await HospitalController.getHospitalById(req, res);
 });
 
-router.put('/:id', auth(HospitalSchema), async (req, res) => {
+router.put('/:id', validateRequest(HospitalSchema), async (req, res) => {
 	await HospitalController.updateHospital(req, res);
 });
 

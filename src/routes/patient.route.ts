@@ -1,5 +1,5 @@
 import PatientController from '@Controllers/patient.controller';
-import { auth } from '@Middlewares/auth.middleware';
+import { validateRequest } from '@Middlewares/auth.middleware';
 import express from 'express';
 const router = express.Router();
 
@@ -13,7 +13,7 @@ const PatientSchema = {
 	address: { type: 'string', optional: true },
 };
 
-router.post('/', auth(PatientSchema), async (req, res) => {
+router.post('/', validateRequest(PatientSchema), async (req, res) => {
 	await PatientController.createPatient(req, res);
 });
 
@@ -25,7 +25,7 @@ router.get('/:id', async (req, res) => {
 	await PatientController.getPatientById(req, res);
 });
 
-router.put('/:id', auth(PatientSchema), async (req, res) => {
+router.put('/:id', validateRequest(PatientSchema), async (req, res) => {
 	await PatientController.updatePatient(req, res);
 });
 

@@ -39,6 +39,6 @@ class Auth {
 	}
 }
 
-export function auth(schema: object) {
+export function validateRequest(schema: object) {
 	return new Auth(schema).validate;
 }

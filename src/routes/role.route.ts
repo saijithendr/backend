@@ -1,5 +1,4 @@
 import RoleController from '@Controllers/role.controller';
-import { adminAuthMiddleware } from '@Middlewares/admin-auth.middleware';
 import { auth } from '@Middlewares/auth.middleware';
 import express from 'express';
 
@@ -12,7 +11,7 @@ const RoleSchema = {
 	permissions: { type: 'array', items: { type: 'string' }, optional: true },
 };
 
-router.post('/', auth(RoleSchema), adminAuthMiddleware, async (req, res) => {
+router.post('/', auth(RoleSchema), async (req, res) => {
 	await RoleController.createRole(req, res);
 });
 

@@ -2,6 +2,7 @@ import API, { OutGoingResponseType } from '@Middlewares/api.middleware';
 import { EventListener } from '@Utility/event-listener';
 import { Request, Response } from 'express';
 import moment from 'moment';
+import bcrypt from 'bcrypt';
 
 export class SystemHelper {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -26,5 +27,14 @@ export class SystemHelper {
 
 	public static getUtcTime() {
 		return moment().utc().format('DD-MM-YYYY HH:mm:ss');
+	}
+
+	public static async hashValue(plainPassword: string): Promise<string> {
+		const hashed = await bcrypt.hash(plainPassword, parseInt(process.env.SALT_ROUNDS || '12'));
+		return hashed;
+	}
+
+	public static async compareHashValue(plainPassword: string, hashedPassword: string): Promise<boolean> {
+		return await bcrypt.compare(plainPassword, hashedPassword);
 	}
 }

@@ -5,76 +5,104 @@ import { AdminUserSession } from '@TypeOrmModels/admin-user-session';
 import { SystemHelper } from '@Utility/system-helper';
 import { generateJwtToken } from '@Utility/jwt-helper';
 import { AdminUserStatus } from '@Utility/enums';
+import { AdminUserAccess } from '@TypeOrmModels/admin-user-access';
+import { Constants } from '@Utility/constants';
+import { Messages } from '@Utility/messages';
+import { AdminRole } from '@TypeOrmModels/admin-role';
+import { AdminAuthRepository } from '@TypeOrmRepository/admin-auth.repository';
+import { EncryptTransformer } from '@Helpers/encryption/transformer';
 
 export default class AdminAuthController {
 	static async register(req: Request, res: Response) {
 		try {
-			const { tenantId, name, email, password } = req.body;
+			const { name, email, role, password, confirmPassword } = req.body;
 
-			if (!tenantId || !name || !email || !password) {
-				return SystemHelper.throwError(req, res, 400, 'Missing required fields', 'INVALID_REQUEST');
+			if (password != confirmPassword) {
+				return SystemHelper.throwError(req, res, 400, Messages.PASSWORD_MISMATCH, Constants.ErrorCodes.BAD_REQUEST_PARAMS);
 			}
 
-			// Check email uniqueness within tenant
-			const existingUser = await RepositoryBase.getResourceById(AdminUser, { tenantId, email });
+			const existingUser = await RepositoryBase.getResource(AdminUser, { where: { email: email.toLowerCase() } });
+
 			if (existingUser) {
-				return SystemHelper.throwError(req, res, 409, 'Email already registered', 'CONFLICT');
+				return SystemHelper.throwError(req, res, 409, Messages.EMAIL_ALREADY_REGISTERED, Constants.ErrorCodes.BAD_REQUEST_PARAMS);
 			}
 
-			const adminUser = new AdminUser();
-			adminUser.tenantId = tenantId;
+			let adminUser = new AdminUser();
 			adminUser.name = name;
-			adminUser.email = email;
-			// await adminUser.setPassword(password);
+			adminUser.email = email.toLowerCase();
 			adminUser.status = AdminUserStatus.ACTIVE;
+			adminUser = await RepositoryBase.save(AdminUser, adminUser);
 
-			const savedUser = await RepositoryBase.save(AdminUser, adminUser);
-			return SystemHelper.sendResponse(req, res, 201, { user: { id: savedUser.id, name: savedUser.name, email: savedUser.email } });
+			// admin user access
+			let adminUserAccess = new AdminUserAccess();
+			adminUserAccess.adminUserId = adminUser.id;
+			adminUserAccess.password = await SystemHelper.hashValue(password);
+			adminUserAccess.passwordLastUpdatedAt = new Date();
+			adminUserAccess = await RepositoryBase.save(AdminUserAccess, adminUserAccess);
+
+			// admin user role
+			let adminUserRole = new AdminRole();
+			adminUserRole.adminUserId = adminUser.id;
+			adminUserRole.name = role;
+			adminUserRole.permissions = [];
+			adminUserRole = await RepositoryBase.save(AdminRole, adminUserRole);
+
+			return SystemHelper.sendResponse(req, res, 201, {
+				user: {
+					id: adminUser.id,
+					name: adminUser.name,
+					email: adminUser.email,
+					roleId: adminUserRole.id,
+					roleName: adminUserRole.name,
+				},
+			});
 		} catch (err: any) {
-			return SystemHelper.throwError(req, res, 500, 'Registration failed', 'SERVER_ERROR', { errorMeta: err.message });
+			return SystemHelper.throwError(req, res, 500, 'Registration failed', Constants.ErrorCodes.SERVICE_ERROR, { errorMeta: err.message });
 		}
 	}
 
 	static async login(req: Request, res: Response) {
 		try {
-			const { email, password, tenantId } = req.body;
+			const { email, password } = req.body;
+			const encryptedEmail: string = new EncryptTransformer().to(email.toLowerCase()) || '';
 
-			if (!email || !password || !tenantId) {
-				return SystemHelper.throwError(req, res, 400, 'Missing required fields', 'INVALID_REQUEST');
-			}
+			const user: any = await AdminAuthRepository.getUserInfo(encryptedEmail);
 
-			const user = await RepositoryBase.getResourceById(AdminUser, { email, tenantId });
+			// TODO: decrypt from query
+			user.email = new EncryptTransformer().from(user.email) || '';
+
 			if (!user) {
-				return SystemHelper.throwError(req, res, 401, 'Invalid credentials', 'UNAUTHORIZED');
+				return SystemHelper.throwError(req, res, 401, 'Invalid credentials', Constants.ErrorCodes.UNAUTHORIZED);
 			}
 
-			if (user.status !== 'active') {
-				return SystemHelper.throwError(req, res, 403, 'Account suspended', 'FORBIDDEN');
+			if (user.status !== AdminUserStatus.ACTIVE) {
+				return SystemHelper.throwError(req, res, 403, 'Account suspended', Constants.ErrorCodes.FORBIDDEN);
 			}
 
-			// const validPassword = await user.validatePassword(password);
-			// if (!validPassword) {
-			// 	return SystemHelper.throwError(req, res, 401, 'Invalid credentials', 'UNAUTHORIZED');
-			// }
+			const validPassword = await SystemHelper.compareHashValue(password, user.password);
+
+			if (!validPassword) {
+				return SystemHelper.throwError(req, res, 401, 'Invalid credentials', Constants.ErrorCodes.UNAUTHORIZED);
+			}
+
+			// TODO: add user sessions-policy conditions
 
 			// Create a session record
-			const session = new AdminUserSession();
+			let session = new AdminUserSession();
 			session.adminUserId = user.id;
 			session.loginAt = new Date();
-			session.ipAddress = req.ip;
+			session.ipAddress = req.ip || '';
 			session.userAgent = req.headers['user-agent'] || '';
-			// session.valid = true;
-			await RepositoryBase.save(AdminUserSession, session);
+			session.expiresAt = new Date(new Date().getTime() + 6 * 60 * 60 * 1000); // 6 hours
+			session = await RepositoryBase.save(AdminUserSession, session);
 
-			user.lastLogin = new Date();
-			await RepositoryBase.update(AdminUser, user.id, user);
+			await RepositoryBase.update(AdminUser, user.id, { lastLogin: new Date() });
+			const token = generateJwtToken({ userId: user.id, sessionId: session.id });
 
-			// Generate JWT token (include sessionId to revoke if needed)
-			const token = generateJwtToken({ userId: user.id, sessionId: session.id, tenantId: user.tenantId });
-
+			// TODO: send required permissions for role, If planed
 			return SystemHelper.sendResponse(req, res, 200, { token, user: { id: user.id, name: user.name, email: user.email } });
 		} catch (err: any) {
-			return SystemHelper.throwError(req, res, 500, 'Login failed', 'SERVER_ERROR', { errorMeta: err.message });
+			return SystemHelper.throwError(req, res, 500, 'Login failed', Constants.ErrorCodes.SERVICE_ERROR, { errorMeta: err.message });
 		}
 	}
 

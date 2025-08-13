@@ -50,8 +50,14 @@ export class RepositoryBase {
 		return await this.getRepository<T>(entity).findOneBy(opts);
 	}
 
-	public static async runSql<T extends ObjectLiteral>(query: string): Promise<T[] | null> {
-		return await AppDataSource.query(query);
+	public static async runSql<T extends ObjectLiteral>(query: string, parameters: any[] = []): Promise<T[] | null> {
+		return await AppDataSource.query(query, parameters);
+	}
+
+	public static async runSqlFineOne<T extends ObjectLiteral>(query: string, parameters: any[] = []): Promise<T[] | null> {
+		const data: any[] | null = await this.runSql(query, parameters);
+
+		return data && data.length && data.length == 1 ? data[0] : null;
 	}
 
 	public static async save<T extends ObjectLiteral>(entity: EntityTarget<T>, data: Partial<T>): Promise<T> {

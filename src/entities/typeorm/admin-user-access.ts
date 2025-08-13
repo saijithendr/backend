@@ -1,9 +1,9 @@
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { AdminUser } from './admin-user';
-import { TenantBaseModel } from './base';
+import { BaseModel, TenantBaseModel } from './base';
 
 @Entity({ name: 'admin_user_access' })
-export class AdminUserAccess extends TenantBaseModel {
+export class AdminUserAccess extends BaseModel {
 	@Column()
 	adminUserId!: string;
 

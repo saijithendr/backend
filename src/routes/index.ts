@@ -8,6 +8,8 @@ import userAccessRoutes from './user-access.route';
 import patientTokenRoutes from './patient-token.route';
 import eventRoutes from './event.route';
 
+import adminAuthRoutes from './admin-auth.route';
+
 const router = Router();
 
 // routes
@@ -19,5 +21,8 @@ router.use('/roles', roleRoutes);
 router.use('/permissions', permissionsRoutes);
 router.use('/user-access', userAccessRoutes);
 router.use('/patient-token', patientTokenRoutes);
+
+// platform admin routes
+router.use('/platform-admin-auth', adminAuthRoutes);
 
 export default router;

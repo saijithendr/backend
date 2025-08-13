@@ -42,3 +42,10 @@ export enum AdminUserStatus {
 	ACTIVE = 'active',
 	SUSPENDED = 'suspended',
 }
+
+export enum SessionStatus {
+	Active = 'active',
+	Expired = 'expired',
+	LoggedOut = 'log_out',
+	ForceLogOut = 'force_logout',
+}

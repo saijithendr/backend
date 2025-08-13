@@ -1,70 +1,91 @@
 import { Request, Response, NextFunction } from 'express';
 import { RepositoryBase } from '@TypeOrmRepository/base.repository';
-import { AdminUserSession } from '@TypeOrmModels/admin-user-session';
-import { SystemHelper } from '@Utility/system-helper';
 import { verifyJwtToken } from '@Utility/jwt-helper';
 
-// export async function adminAuthMiddleware(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
-// 	try {
-// 		const authHeader = req.headers.authorization;
-// 		if (!authHeader || !authHeader.startsWith('Bearer ')) {
-// 			return SystemHelper.throwError(req, res, 401, 'Authorization token missing', 'UNAUTHORIZED');
-// 		}
+import { AdminUserSession } from '@TypeOrmModels/admin-user-session';
+import { AdminUserRole, SessionStatus } from '@Utility/enums';
 
-// 		const token = authHeader.split(' ')[1];
-// 		const decoded = verifyJwtToken(token);
+interface AuthorizeOptions {
+	userType: AdminUserRole | string;
+	allowedRoles?: string[];
+	requiredPermissions?: string[];
+}
 
-// 		if (!decoded || typeof decoded !== 'object' || !('sessionId' in decoded)) {
-// 			return SystemHelper.throwError(req, res, 401, 'Invalid token', 'UNAUTHORIZED');
-// 		}
+// Map userType to session entity for session validation
+const sessionEntityMap: Record<string, any> = {
+	platformAdmin: AdminUserSession,
+	// patient: PatientUserSession,
+	// doctor: DoctorUserSession,
+	// hospital: HospitalUserSession,
+	// add more mappings here as needed
+};
 
-// 		const sessionId = (decoded as any).sessionId;
-// 		const session = await RepositoryBase.getResourceById(AdminUserSession, { id: sessionId, valid: true });
-// 		if (!session) {
-// 			return SystemHelper.throwError(req, res, 401, 'Session expired or invalidated', 'UNAUTHORIZED');
-// 		}
+export function authorize(options: AuthorizeOptions) {
+	return async (req: any, res: Response, next: NextFunction): Promise<void> => {
+		try {
+			const authHeader = req.headers.authorization;
+			if (!authHeader || !authHeader.startsWith('Bearer ')) {
+				res.status(401).json({ message: 'Authorization token missing' });
+				return;
+			}
 
-// 		// Attach user/session info to request
-// 		(req as any).userId = (decoded as any).userId;
-// 		(req as any).tenantId = (decoded as any).tenantId;
-// 		(req as any).sessionId = sessionId;
+			const token = authHeader.split(' ')[1];
+			const decoded = verifyJwtToken(token);
 
-// 		next(); // call next to proceed
-// 		return; // explicitly return void here
-// 	} catch (err: any) {
-// 		return SystemHelper.throwError(req, res, 401, 'Authentication failed', 'UNAUTHORIZED', { errorMeta: err.message });
-// 	}
-// }
+			if (!decoded || typeof decoded !== 'object' || !('sessionId' in decoded)) {
+				res.status(401).json({ message: 'Invalid token' });
+				return;
+			}
 
-export async function adminAuthMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
-	try {
-		const authHeader = req.headers.authorization;
-		if (!authHeader || !authHeader.startsWith('Bearer ')) {
-			res.status(401).json({ message: 'Authorization token missing' });
-			return; // important: just return void here
-		}
+			const sessionId = decoded.sessionId;
 
-		const token = authHeader.split(' ')[1];
-		const decoded = verifyJwtToken(token);
-		if (!decoded || typeof decoded !== 'object' || !('sessionId' in decoded)) {
-			res.status(401).json({ message: 'Invalid token' });
+			const session = await RepositoryBase.getResourceById(AdminUserSession, { id: sessionId });
+
+			if (!session) {
+				res.status(401).json({ message: 'Session expired or invalidated' });
+				return;
+			}
+
+			if (new Date() > session.expiresAt) {
+				await RepositoryBase.update(AdminUserSession, sessionId, { status: SessionStatus.Expired });
+				res.status(401).json({ message: 'Session expired, please login again.' });
+				return;
+			}
+
+			// if session exists and expired, logout user or refresh token
+
+			req.metaInfo = { userId: '', tenantId: '', sessionId: '', userType: '', session: '' };
+			req.metaInfo.userId = decoded.userId;
+			req.metaInfo.tenantId = decoded.tenantId;
+			req.metaInfo.sessionId = sessionId;
+			req.metaInfo.userType = options.userType;
+			req.metaInfo.session = session;
+
+			// TODO: handle roles and permission
+
+			// if (options.allowedRoles && options.allowedRoles.length > 0) {
+			// 	const userRoles: string[] = (session.roles ?? []) as string[];
+			// 	const hasRole = options.allowedRoles.some((role) => userRoles.includes(role));
+			// 	if (!hasRole) {
+			// 		res.status(403).json({ message: 'Forbidden - insufficient role' });
+			// 		return;
+			// 	}
+			// }
+
+			// if (options.requiredPermissions && options.requiredPermissions.length > 0) {
+			// 	const userPermissions: string[] = (session.permissions ?? []) as string[];
+			// 	const hasAllPermissions = options.requiredPermissions.every((perm) => userPermissions.includes(perm));
+			// 	if (!hasAllPermissions) {
+			// 		res.status(403).json({ message: 'Forbidden - missing permissions' });
+			// 		return;
+			// 	}
+			// }
+
+			next();
+			return; // explicitly return void here
+		} catch (err: any) {
+			res.status(401).json({ message: 'Authentication failed', error: err.message });
 			return;
 		}
-
-		const sessionId = (decoded as any).sessionId;
-		const session = await RepositoryBase.getResourceById(AdminUserSession, { id: sessionId });
-
-		if (!session) {
-			res.status(401).json({ message: 'Session expired or invalidated' });
-			return;
-		}
-
-		(req as any).userId = (decoded as any).userId;
-		(req as any).tenantId = (decoded as any).tenantId;
-		(req as any).sessionId = sessionId;
-
-		next();
-	} catch (err: any) {
-		res.status(401).json({ message: 'Authentication failed', error: err.message });
-	}
+	};
 }

@@ -1,33 +1,32 @@
 import { Entity, Column, ManyToMany, JoinTable, ManyToOne, JoinColumn } from 'typeorm';
 import { AdminUser } from './admin-user';
-import { TenantBaseModel } from './base';
+import { BaseModel } from './base';
 import { Hospital } from './hospital';
 import { HospitalBranch } from './hospital-branch';
 
 @Entity({ name: 'admin_roles' })
-export class AdminRole extends TenantBaseModel {
-	@Column({ unique: true })
+export class AdminRole extends BaseModel {
+	@Column({})
 	name!: string;
 
 	@Column('simple-array', { nullable: true })
 	permissions!: string[];
 
-	@ManyToMany(() => AdminUser, (adminUser) => adminUser.roles)
-	@JoinTable({
-		name: 'admin_user_roles',
-		joinColumn: { name: 'roleId', referencedColumnName: 'id' },
-		inverseJoinColumn: { name: 'adminUserId', referencedColumnName: 'id' },
-	})
-	users!: AdminUser[];
-
 	@Column()
+	adminUserId!: string;
+
+	@ManyToOne(() => AdminUser)
+	@JoinColumn({ name: 'adminUserId' })
+	adminUser!: AdminUser;
+
+	@Column({ nullable: true })
 	hospitalId?: string;
 
 	@ManyToOne(() => Hospital)
 	@JoinColumn({ name: 'hospitalId' })
 	hospital!: Hospital;
 
-	@Column()
+	@Column({ nullable: true })
 	hospitalBranchId?: string;
 
 	@ManyToOne(() => HospitalBranch)

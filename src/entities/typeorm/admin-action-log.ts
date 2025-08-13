@@ -1,10 +1,10 @@
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { AdminUser } from './admin-user';
-import { TenantBaseModel } from './base';
+import { BaseModel, TenantBaseModel } from './base';
 
 // TODO: move this to mongodb
 @Entity({ name: 'admin_action_logs' })
-export class AdminActionLog extends TenantBaseModel {
+export class AdminActionLog extends BaseModel {
 	@Column()
 	adminUserId!: string;
 

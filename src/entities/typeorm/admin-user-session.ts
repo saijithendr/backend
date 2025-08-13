@@ -1,9 +1,10 @@
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { AdminUser } from './admin-user';
-import { TenantBaseModel } from './base';
+import { BaseModel } from './base';
+import { SessionStatus } from '@Utility/enums';
 
 @Entity({ name: 'admin_user_sessions' })
-export class AdminUserSession extends TenantBaseModel {
+export class AdminUserSession extends BaseModel {
 	@Column()
 	adminUserId!: string;
 
@@ -11,8 +12,14 @@ export class AdminUserSession extends TenantBaseModel {
 	@JoinColumn({ name: 'adminUserId' })
 	adminUser!: AdminUser;
 
+	@Column({ default: SessionStatus.Active })
+	status!: SessionStatus;
+
 	@Column()
 	loginAt!: Date;
+
+	@Column()
+	expiresAt!: Date;
 
 	@Column({ nullable: true })
 	logoutAt?: Date;

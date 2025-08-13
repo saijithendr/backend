@@ -3,9 +3,14 @@ import { RepositoryBase } from '@TypeOrmRepository/base.repository';
 import { SystemHelper } from '@Utility/system-helper';
 import { Request, Response } from 'express';
 import EventController from './event.controller';
+import { EmailVerificationStatus, MobileVerificationStatus } from '@Utility/enums';
+import { HRequest } from '@Utility/Interfaces/system.interface';
+import { Constants } from '@Utility/constants';
 
 export default class TenantController {
 	static async createTenant(req: Request, res: Response) {
+		const request = req as HRequest;
+
 		try {
 			const { name, contactEmail, contactPhone } = req.body;
 
@@ -20,11 +25,15 @@ export default class TenantController {
 			tenant.name = name;
 			tenant.contactEmail = contactEmail;
 			tenant.contactPhone = contactPhone;
-
+			tenant.emailVerificationStatus = EmailVerificationStatus.InProgress;
+			tenant.mobileVerificationStatus = MobileVerificationStatus.InProgress;
 			tenant = await RepositoryBase.save(Tenant, tenant);
 
-			// TODO: trigger events
-			await EventController.createEvent({ eventType: 'tenant_creation', metaData: tenant });
+			await EventController.createEvent({
+				userId: request.metaInfo.userId,
+				eventType: Constants.EventTypes.TENANT_ADMIN_CREATED,
+				metaData: tenant,
+			});
 
 			return SystemHelper.sendResponse(req, res, 200, { tenant });
 		} catch (err: any) {

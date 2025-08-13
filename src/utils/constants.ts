@@ -12,4 +12,9 @@ export class Constants {
 		UNAUTHORIZED: 'UNAUTHORIZED',
 		FORBIDDEN: 'FORBIDDEN',
 	};
+
+	public static EventTypes = {
+		PLATFORM_ADMIN_CREATION: 'platform_admin_creation',
+		TENANT_ADMIN_CREATED: 'tenant_admin_created',
+	};
 }

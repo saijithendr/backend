@@ -49,3 +49,15 @@ export enum SessionStatus {
 	LoggedOut = 'log_out',
 	ForceLogOut = 'force_logout',
 }
+
+export enum EmailVerificationStatus {
+	InProgress = 'in_progress',
+	Completed = 'completed',
+	Failed = 'failed',
+}
+
+export enum MobileVerificationStatus {
+	InProgress = 'in_progress',
+	Completed = 'completed',
+	Failed = 'failed',
+}

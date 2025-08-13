@@ -1,6 +1,11 @@
 import { IEvent, Event } from '@MongooseModels/event';
 import { MongooseBaseRepository } from '@MongooseRepository/base.repository';
 
+/**
+ * Future Plan:
+ * should move this events into Kafka or RabbitMQ
+ */
+
 export default class EventController {
 	public static async getEvents(): Promise<IEvent[]> {
 		return await MongooseBaseRepository.getResources(Event, { eventType: 'tenant_creation' }, { skip: 0, limit: 5 });

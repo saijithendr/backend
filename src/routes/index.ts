@@ -9,6 +9,10 @@ import patientTokenRoutes from './patient-token.route';
 import eventRoutes from './event.route';
 
 import adminAuthRoutes from './admin-auth.route';
+import subscriptionPlanRoutes from './subscription-plan.routes';
+import subscriptionLimitRoutes from './subscription-limit.routes';
+import subscriptionUsageRoutes from './subscription-usage.routes';
+import subscriptionRoutes from './subscription.route';
 
 const router = Router();
 
@@ -24,5 +28,9 @@ router.use('/patient-token', patientTokenRoutes);
 
 // platform admin routes
 router.use('/platform-admin-auth', adminAuthRoutes);
+router.use('/subscriptions', subscriptionRoutes);
+router.use('/subscription-plans', subscriptionPlanRoutes);
+router.use('/subscription-limits', subscriptionLimitRoutes);
+router.use('/subscription-usage', subscriptionUsageRoutes);
 
 export default router;

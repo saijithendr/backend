@@ -15,9 +15,7 @@ export const PlatformAdminPermissionsList = {
 	DELETE_SUBSCRIPTION: 'delete_subscription',
 	MANAGE_SUBSCRIPTION: 'manage_subscription',
 	LIST_ALL_SUBSCRIPTIONS: 'list_all_subscriptions',
-};
 
-export const PlatformPermissionsList = {
 	// Hospital
 	CREATE_HOSPITAL: 'create_hospital',
 	UPDATE_HOSPITAL: 'update_hospital',
@@ -31,7 +29,9 @@ export const PlatformPermissionsList = {
 	VIEW_HOSPITAL_BRANCH: 'view_hospital_branch',
 	DELETE_HOSPITAL_BRANCH: 'delete_hospital_branches',
 	LIST_ALL_HOSPITAL_BRANCHES: 'list_all_hospital_branches',
+};
 
+export const PlatformPermissionsList = {
 	// Role
 	CREATE_ROLE: 'create_role',
 	UPDATE_ROLE: 'update_role',

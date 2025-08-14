@@ -15,7 +15,7 @@ export default class TenantController {
 			const { name, contactEmail, contactPhone } = req.body;
 
 			// Check if tenant with same name exists
-			const existingTenant = await RepositoryBase.getResourceById(Tenant, { name });
+			const existingTenant = await RepositoryBase.getResourceById(Tenant, { name: name, deleted: false });
 
 			if (existingTenant) {
 				return res.status(409).json({ message: 'Tenant with this name already exists' });
@@ -96,6 +96,9 @@ export default class TenantController {
 			if (!tenant) return res.status(404).json({ message: 'Tenant not found' });
 
 			tenant.deleted = true;
+
+			// TODO: tenant deletion is not straight forward, PII info should be deleted
+			// audit data has to stay inside the application for 3 or 5 years
 
 			await RepositoryBase.update(Tenant, id, tenant);
 			return SystemHelper.sendResponse(req, res, 200, { message: 'Tenant deleted successfully' });

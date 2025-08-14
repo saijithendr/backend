@@ -4,7 +4,7 @@ import { AdminUser } from '@TypeOrmModels/admin-user';
 import { AdminUserSession } from '@TypeOrmModels/admin-user-session';
 import { SystemHelper } from '@Utility/system-helper';
 import { generateJwtToken } from '@Utility/jwt-helper';
-import { AdminUserRole, AdminUserStatus } from '@Utility/enums';
+import { AdminUserRole, AdminUserStatus, SessionStatus } from '@Utility/enums';
 import { AdminUserAccess } from '@TypeOrmModels/admin-user-access';
 import { Constants } from '@Utility/constants';
 import { Messages } from '@Utility/messages';
@@ -125,7 +125,7 @@ export default class AdminAuthController {
 				return SystemHelper.throwError(req, res, 401, 'Not authenticated', 'UNAUTHORIZED');
 			}
 
-			const session = await RepositoryBase.getResourceById(AdminUserSession, { id: sessionId, valid: true });
+			const session = await RepositoryBase.getResource(AdminUserSession, { where: { id: sessionId, status: SessionStatus.Active } });
 			if (!session) {
 				return SystemHelper.throwError(req, res, 401, 'Invalid session', 'UNAUTHORIZED');
 			}

@@ -15,7 +15,7 @@ export default class PatientLabReportController {
 
 	static async getLabReportById(req: Request, res: Response) {
 		try {
-			const report = await RepositoryBase.getResourceById(PatientLabReport, { id: req.params.id });
+			const report = await RepositoryBase.getResourceById(PatientLabReport, req.params.id);
 			if (!report) return SystemHelper.throwError(req, res, 404, 'Lab report not found', 'NOT_FOUND');
 			return SystemHelper.sendResponse(req, res, 200, { report });
 		} catch (err: any) {
@@ -38,7 +38,7 @@ export default class PatientLabReportController {
 	static async updateLabReport(req: Request, res: Response) {
 		try {
 			const id = req.params.id;
-			let report = await RepositoryBase.getResourceById(PatientLabReport, { id });
+			let report = await RepositoryBase.getResourceById(PatientLabReport, id);
 			if (!report) return SystemHelper.throwError(req, res, 404, 'Lab report not found', 'NOT_FOUND');
 
 			Object.assign(report, req.body);
@@ -52,7 +52,7 @@ export default class PatientLabReportController {
 	static async deleteLabReport(req: Request, res: Response) {
 		try {
 			const id = req.params.id;
-			let report = await RepositoryBase.getResourceById(PatientLabReport, { id });
+			let report = await RepositoryBase.getResourceById(PatientLabReport, id);
 			if (!report) return SystemHelper.throwError(req, res, 404, 'Lab report not found', 'NOT_FOUND');
 
 			report.deleted = true;

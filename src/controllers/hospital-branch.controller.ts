@@ -45,10 +45,7 @@ export default class HospitalBranchController {
 		try {
 			const { id } = req.params;
 
-			const branch = await RepositoryBase.getResourceById(HospitalBranch, {
-				id,
-				deleted: false,
-			});
+			const branch = await RepositoryBase.getResourceById(HospitalBranch, id);
 			if (!branch) {
 				return SystemHelper.throwError(req, res, 404, 'Branch not found', 'NOT_FOUND', { errorMeta: id });
 			}
@@ -62,7 +59,7 @@ export default class HospitalBranchController {
 	static async updateBranch(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			let branch = await RepositoryBase.getResourceById(HospitalBranch, { id, deleted: false });
+			let branch = await RepositoryBase.getResourceById(HospitalBranch, id);
 			if (!branch) return SystemHelper.throwError(req, res, 404, 'Branch not found', 'NOT_FOUND');
 
 			Object.assign(branch, req.body);
@@ -78,7 +75,7 @@ export default class HospitalBranchController {
 	static async deleteBranch(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			const branch = await RepositoryBase.getResourceById(HospitalBranch, { id, deleted: false });
+			const branch = await RepositoryBase.getResourceById(HospitalBranch, id);
 			if (!branch) return SystemHelper.throwError(req, res, 404, 'Branch not found', 'NOT_FOUND');
 
 			branch.deleted = true;
@@ -94,7 +91,7 @@ export default class HospitalBranchController {
 	static async activateBranch(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			let branch = await RepositoryBase.getResourceById(HospitalBranch, { id, deleted: false });
+			let branch = await RepositoryBase.getResourceById(HospitalBranch, id);
 			if (!branch) return SystemHelper.throwError(req, res, 404, 'Branch not found', 'NOT_FOUND');
 
 			branch.isActive = true;
@@ -110,7 +107,7 @@ export default class HospitalBranchController {
 	static async deactivateBranch(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			let branch = await RepositoryBase.getResourceById(HospitalBranch, { id, deleted: false });
+			let branch = await RepositoryBase.getResourceById(HospitalBranch, id);
 			if (!branch) return SystemHelper.throwError(req, res, 404, 'Branch not found', 'NOT_FOUND');
 
 			branch.isActive = false;
@@ -182,7 +179,7 @@ export default class HospitalBranchController {
 			const { id } = req.params;
 			const { addressLine1, addressLine2, city, state, country, postalCode } = req.body;
 
-			let branch = await RepositoryBase.getResourceById(HospitalBranch, { id, deleted: false });
+			let branch = await RepositoryBase.getResourceById(HospitalBranch, id);
 			if (!branch) return SystemHelper.throwError(req, res, 404, 'Branch not found', 'NOT_FOUND');
 
 			branch.addressLine1 = addressLine1 ?? branch.addressLine1;

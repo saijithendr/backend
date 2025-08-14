@@ -15,7 +15,7 @@ export default class PatientController {
 
 	static async getPatientById(req: Request, res: Response) {
 		try {
-			const patient = await RepositoryBase.getResourceById(Patient, { id: req.params.id });
+			const patient = await RepositoryBase.getResourceById(Patient, req.params.id);
 			if (!patient) {
 				return SystemHelper.throwError(req, res, 404, 'Patient not found', 'NOT_FOUND');
 			}
@@ -40,7 +40,7 @@ export default class PatientController {
 	static async updatePatient(req: Request, res: Response) {
 		try {
 			const id = req.params.id;
-			let patient = await RepositoryBase.getResourceById(Patient, { id });
+			let patient = await RepositoryBase.getResourceById(Patient, id);
 			if (!patient) return SystemHelper.throwError(req, res, 404, 'Patient not found', 'NOT_FOUND');
 
 			Object.assign(patient, req.body);
@@ -54,7 +54,7 @@ export default class PatientController {
 	static async deletePatient(req: Request, res: Response) {
 		try {
 			const id = req.params.id;
-			let patient = await RepositoryBase.getResourceById(Patient, { id });
+			let patient = await RepositoryBase.getResourceById(Patient, id);
 			if (!patient) return SystemHelper.throwError(req, res, 404, 'Patient not found', 'NOT_FOUND');
 
 			patient.deleted = true;

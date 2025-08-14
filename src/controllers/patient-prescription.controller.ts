@@ -15,7 +15,7 @@ export default class PatientPrescriptionController {
 
 	static async getPrescriptionById(req: Request, res: Response) {
 		try {
-			const prescription = await RepositoryBase.getResourceById(PatientPrescription, { id: req.params.id });
+			const prescription = await RepositoryBase.getResourceById(PatientPrescription, req.params.id);
 			if (!prescription) return SystemHelper.throwError(req, res, 404, 'PatientPrescription not found', 'NOT_FOUND');
 			return SystemHelper.sendResponse(req, res, 200, { prescription });
 		} catch (err: any) {
@@ -38,7 +38,7 @@ export default class PatientPrescriptionController {
 	static async updatePrescription(req: Request, res: Response) {
 		try {
 			const id = req.params.id;
-			let prescription = await RepositoryBase.getResourceById(PatientPrescription, { id });
+			let prescription = await RepositoryBase.getResourceById(PatientPrescription, id);
 			if (!prescription) return SystemHelper.throwError(req, res, 404, 'PatientPrescription not found', 'NOT_FOUND');
 
 			Object.assign(prescription, req.body);
@@ -52,7 +52,7 @@ export default class PatientPrescriptionController {
 	static async deletePrescription(req: Request, res: Response) {
 		try {
 			const id = req.params.id;
-			let prescription = await RepositoryBase.getResourceById(PatientPrescription, { id });
+			let prescription = await RepositoryBase.getResourceById(PatientPrescription, id);
 			if (!prescription) return SystemHelper.throwError(req, res, 404, 'PatientPrescription not found', 'NOT_FOUND');
 
 			prescription.deleted = true;

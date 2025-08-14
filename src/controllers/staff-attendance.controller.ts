@@ -40,7 +40,7 @@ export default class StaffAttendanceController {
 	static async getAttendanceById(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			const attendance = await RepositoryBase.getResourceById(StaffAttendance, { id });
+			const attendance = await RepositoryBase.getResourceById(StaffAttendance, id);
 			if (!attendance) return SystemHelper.throwError(req, res, 404, 'Attendance record not found', 'NOT_FOUND');
 			return SystemHelper.sendResponse(req, res, 200, { attendance });
 		} catch (err: any) {
@@ -51,7 +51,7 @@ export default class StaffAttendanceController {
 	static async updateAttendance(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			let attendance = await RepositoryBase.getResourceById(StaffAttendance, { id });
+			let attendance = await RepositoryBase.getResourceById(StaffAttendance, id);
 			if (!attendance) return SystemHelper.throwError(req, res, 404, 'Attendance record not found', 'NOT_FOUND');
 
 			const { checkInTime, checkOutTime, status, notes } = req.body;
@@ -70,7 +70,7 @@ export default class StaffAttendanceController {
 	static async deleteAttendance(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			const attendance = await RepositoryBase.getResourceById(StaffAttendance, { id });
+			const attendance = await RepositoryBase.getResourceById(StaffAttendance, id);
 			if (!attendance) return SystemHelper.throwError(req, res, 404, 'Attendance record not found', 'NOT_FOUND');
 
 			attendance.deleted = true;

@@ -8,7 +8,7 @@ export default class PermissionsController {
 		try {
 			const { code, description } = req.body;
 
-			const existing = await RepositoryBase.getResourceById(Permission, { code });
+			const existing = await RepositoryBase.getResource(Permission, { where: { code } });
 			if (existing) return res.status(409).json({ message: 'Permission code already exists' });
 
 			let permission = new Permission();
@@ -34,7 +34,7 @@ export default class PermissionsController {
 	static async getPermissionById(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			const permission = await RepositoryBase.getResourceById(Permission, { id });
+			const permission = await RepositoryBase.getResourceById(Permission, id);
 			if (!permission) return SystemHelper.throwError(req, res, 404, 'Permission not found', 'NOT_FOUND');
 			return SystemHelper.sendResponse(req, res, 200, { permission });
 		} catch (err: any) {
@@ -47,7 +47,7 @@ export default class PermissionsController {
 			const { id } = req.params;
 			const { code, description } = req.body;
 
-			let permission = await RepositoryBase.getResourceById(Permission, { id });
+			let permission = await RepositoryBase.getResourceById(Permission, id);
 			if (!permission) return SystemHelper.throwError(req, res, 404, 'Permission not found', 'NOT_FOUND');
 
 			permission.code = code ?? permission.code;
@@ -63,7 +63,7 @@ export default class PermissionsController {
 	static async deletePermission(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			let permission = await RepositoryBase.getResourceById(Permission, { id });
+			let permission = await RepositoryBase.getResourceById(Permission, id);
 			if (!permission) return SystemHelper.throwError(req, res, 404, 'Permission not found', 'NOT_FOUND');
 
 			permission.deleted = true;

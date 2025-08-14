@@ -15,7 +15,7 @@ export default class PatientDiagnosisController {
 
 	static async getDiagnosisById(req: Request, res: Response) {
 		try {
-			const diagnosis = await RepositoryBase.getResourceById(PatientDiagnosis, { id: req.params.id });
+			const diagnosis = await RepositoryBase.getResourceById(PatientDiagnosis, req.params.id);
 			if (!diagnosis) return SystemHelper.throwError(req, res, 404, 'PatientDiagnosis not found', 'NOT_FOUND');
 			return SystemHelper.sendResponse(req, res, 200, { diagnosis });
 		} catch (err: any) {
@@ -38,7 +38,7 @@ export default class PatientDiagnosisController {
 	static async updateDiagnosis(req: Request, res: Response) {
 		try {
 			const id = req.params.id;
-			let diagnosis = await RepositoryBase.getResourceById(PatientDiagnosis, { id });
+			let diagnosis = await RepositoryBase.getResourceById(PatientDiagnosis, id);
 			if (!diagnosis) return SystemHelper.throwError(req, res, 404, 'PatientDiagnosis not found', 'NOT_FOUND');
 
 			Object.assign(diagnosis, req.body);
@@ -52,7 +52,7 @@ export default class PatientDiagnosisController {
 	static async deleteDiagnosis(req: Request, res: Response) {
 		try {
 			const id = req.params.id;
-			let diagnosis = await RepositoryBase.getResourceById(PatientDiagnosis, { id });
+			let diagnosis = await RepositoryBase.getResourceById(PatientDiagnosis, id);
 			if (!diagnosis) return SystemHelper.throwError(req, res, 404, 'PatientDiagnosis not found', 'NOT_FOUND');
 
 			diagnosis.deleted = true;

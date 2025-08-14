@@ -9,7 +9,7 @@ export default class RoleController {
 			const { tenantId, name, description, permissions } = req.body;
 
 			// Check if role with same name exists for tenant
-			const existing = await RepositoryBase.getResourceById(Role, { tenantId, name });
+			const existing = await RepositoryBase.getResource(Role, { where: { tenantId, name } });
 			if (existing) return res.status(409).json({ message: 'Role name already exists for this tenant' });
 
 			let role = new Role();
@@ -40,7 +40,7 @@ export default class RoleController {
 	static async getRoleById(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			const role = await RepositoryBase.getResourceById(Role, { id });
+			const role = await RepositoryBase.getResourceById(Role, id);
 			if (!role) return SystemHelper.throwError(req, res, 404, 'Role not found', 'NOT_FOUND');
 			return SystemHelper.sendResponse(req, res, 200, { role });
 		} catch (err: any) {
@@ -53,7 +53,7 @@ export default class RoleController {
 			const { id } = req.params;
 			const { name, description, permissions } = req.body;
 
-			let role = await RepositoryBase.getResourceById(Role, { id });
+			let role = await RepositoryBase.getResourceById(Role, id);
 			if (!role) return SystemHelper.throwError(req, res, 404, 'Role not found', 'NOT_FOUND');
 
 			role.name = name ?? role.name;
@@ -70,7 +70,7 @@ export default class RoleController {
 	static async deleteRole(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			let role = await RepositoryBase.getResourceById(Role, { id });
+			let role = await RepositoryBase.getResourceById(Role, id);
 			if (!role) return SystemHelper.throwError(req, res, 404, 'Role not found', 'NOT_FOUND');
 
 			role.deleted = true;

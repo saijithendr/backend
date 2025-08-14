@@ -56,7 +56,7 @@ export default class AppointmentController {
 	static async getAppointmentById(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			const appointment = await RepositoryBase.getResourceById(Appointment, { id });
+			const appointment = await RepositoryBase.getResourceById(Appointment, id);
 
 			if (!appointment) return res.status(404).json({ message: 'Appointment not found' });
 
@@ -71,7 +71,7 @@ export default class AppointmentController {
 			const { id } = req.params;
 			const { status, appointmentDate, reason } = req.body;
 
-			let appointment = await RepositoryBase.getResourceById(Appointment, { id });
+			let appointment = await RepositoryBase.getResourceById(Appointment, id);
 			if (!appointment) return res.status(404).json({ message: 'Appointment not found' });
 
 			appointment.status = status ?? appointment.status;
@@ -90,7 +90,7 @@ export default class AppointmentController {
 		try {
 			const { id } = req.params;
 
-			let appointment = await RepositoryBase.getResourceById(Appointment, { id });
+			let appointment = await RepositoryBase.getResourceById(Appointment, id);
 			if (!appointment) return res.status(404).json({ message: 'Appointment not found' });
 
 			appointment.status = 'cancelled';

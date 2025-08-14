@@ -10,7 +10,7 @@ export default class HospitalController {
 			const { name, description, licenseNumber, tenantId, contactEmail, contactPhone } = req.body;
 
 			// Check if hospital with same name exists under the same tenant
-			const existingHospital = await RepositoryBase.getResourceById(Hospital, { name, tenant: { id: tenantId } });
+			const existingHospital = await RepositoryBase.getResource(Hospital, { where: { name, tenantId } });
 
 			if (existingHospital) {
 				return res.status(409).json({ message: 'Hospital with this name already exists for this tenant' });
@@ -61,7 +61,7 @@ export default class HospitalController {
 	static async getHospitalById(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			const hospital = await RepositoryBase.getResourceById(Hospital, { id, deleted: false });
+			const hospital = await RepositoryBase.getResourceById(Hospital, id);
 
 			if (!hospital) {
 				return SystemHelper.throwError(req, res, 404, 'Hospital not found', 'NOT_FOUND', { errorMeta: id });
@@ -77,7 +77,7 @@ export default class HospitalController {
 			const { id } = req.params;
 			const { name, description, licenseNumber } = req.body;
 
-			let hospital = await RepositoryBase.getResourceById(Hospital, { id, deleted: false });
+			let hospital = await RepositoryBase.getResourceById(Hospital, id);
 			if (!hospital) return res.status(404).json({ message: 'Hospital not found' });
 
 			hospital.name = name ?? hospital.name;
@@ -95,7 +95,7 @@ export default class HospitalController {
 		try {
 			const { id } = req.params;
 
-			const hospital = await RepositoryBase.getResourceById(Hospital, { id, deleted: false });
+			const hospital = await RepositoryBase.getResourceById(Hospital, id);
 			if (!hospital) return res.status(404).json({ message: 'Hospital not found' });
 
 			hospital.deleted = true;

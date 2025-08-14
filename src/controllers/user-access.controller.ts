@@ -9,12 +9,14 @@ export default class UserAccessController {
 			const { tenantId, userId, roleId, hospitalId, branchId } = req.body;
 
 			// Check if mapping exists already
-			const existing = await RepositoryBase.getResourceById(UserAccess, {
-				tenantId,
-				userId,
-				roleId,
-				hospitalId,
-				branchId,
+			const existing = await RepositoryBase.getResource(UserAccess, {
+				where: {
+					tenantId,
+					userId,
+					roleId,
+					hospitalId,
+					branchId,
+				},
 			});
 
 			if (existing) return res.status(409).json({ message: 'UserAccess mapping already exists' });
@@ -55,7 +57,7 @@ export default class UserAccessController {
 	static async getUserAccessById(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			const access = await RepositoryBase.getResourceById(UserAccess, { id });
+			const access = await RepositoryBase.getResourceById(UserAccess, id);
 			if (!access) return SystemHelper.throwError(req, res, 404, 'User access not found', 'NOT_FOUND');
 			return SystemHelper.sendResponse(req, res, 200, { access });
 		} catch (err: any) {
@@ -68,7 +70,7 @@ export default class UserAccessController {
 			const { id } = req.params;
 			const { roleId, hospitalId, branchId } = req.body;
 
-			let access = await RepositoryBase.getResourceById(UserAccess, { id });
+			let access = await RepositoryBase.getResourceById(UserAccess, id);
 			if (!access) return SystemHelper.throwError(req, res, 404, 'User access not found', 'NOT_FOUND');
 
 			access.roleId = roleId ?? access.roleId;
@@ -85,7 +87,7 @@ export default class UserAccessController {
 	static async deleteUserAccess(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			let access = await RepositoryBase.getResourceById(UserAccess, { id });
+			let access = await RepositoryBase.getResourceById(UserAccess, id);
 			if (!access) return SystemHelper.throwError(req, res, 404, 'User access not found', 'NOT_FOUND');
 
 			access.deleted = true;

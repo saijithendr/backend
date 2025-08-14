@@ -45,9 +45,9 @@ export class RepositoryBase {
 		return await this.getRepository<T>(entity).findOne(opts);
 	}
 
-	public static async getResourceById<T extends ObjectLiteral>(entity: EntityTarget<T>, options): Promise<T | null> {
-		let opts = { deleted: false, ...options };
-		return await this.getRepository<T>(entity).findOneBy(opts);
+	public static async getResourceById<T extends ObjectLiteral>(entity: EntityTarget<T>, id: string): Promise<T | null> {
+		const opts = { deleted: false, id } as unknown as FindOptionsWhere<T>;
+		return await this.getRepository<T>(entity).findOneBy({ ...opts });
 	}
 
 	public static async runSql<T extends ObjectLiteral>(query: string, parameters: any[] = []): Promise<T[] | null> {

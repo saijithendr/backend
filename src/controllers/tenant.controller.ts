@@ -15,7 +15,7 @@ export default class TenantController {
 			const { name, contactEmail, contactPhone } = req.body;
 
 			// Check if tenant with same name exists
-			const existingTenant = await RepositoryBase.getResourceById(Tenant, { name: name, deleted: false });
+			const existingTenant = await RepositoryBase.getResource(Tenant, { where: { name: name, deleted: false } });
 
 			if (existingTenant) {
 				return res.status(409).json({ message: 'Tenant with this name already exists' });
@@ -58,7 +58,7 @@ export default class TenantController {
 	static async getTenantById(req: Request, res: Response) {
 		try {
 			const { id } = req.params;
-			const tenant = await RepositoryBase.getResourceById(Tenant, { id });
+			const tenant = await RepositoryBase.getResourceById(Tenant, id);
 
 			if (!tenant) {
 				return SystemHelper.throwError(req, res, 404, 'Tenant not found', 'INVALID_REQUEST', { errorMeta: id });
@@ -74,7 +74,7 @@ export default class TenantController {
 			const { id } = req.params;
 			const { name, contactEmail, contactPhone } = req.body;
 
-			let tenant = await RepositoryBase.getResourceById(Tenant, { id: id });
+			let tenant = await RepositoryBase.getResourceById(Tenant, id);
 			if (!tenant) return res.status(404).json({ message: 'Tenant not found' });
 
 			tenant.name = name ?? tenant.name;
@@ -92,7 +92,7 @@ export default class TenantController {
 		try {
 			const { id } = req.params;
 
-			const tenant = await RepositoryBase.getResourceById(Tenant, { id });
+			const tenant = await RepositoryBase.getResourceById(Tenant, id);
 			if (!tenant) return res.status(404).json({ message: 'Tenant not found' });
 
 			tenant.deleted = true;

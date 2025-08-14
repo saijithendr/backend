@@ -33,7 +33,7 @@ export const authorize = (options: AuthorizeOptions) => {
 			const roleName = decoded.roleName;
 			const roleId = decoded.roleId;
 
-			const session = await RepositoryBase.getResourceById(AdminUserSession, { id: sessionId });
+			const session = await RepositoryBase.getResourceById(AdminUserSession, sessionId);
 
 			if (!session) {
 				res.status(401).json({ message: 'Session expired or invalidated' });
@@ -53,7 +53,7 @@ export const authorize = (options: AuthorizeOptions) => {
 			req.metaInfo.session = session;
 
 			// TODO: handle roles and permission
-			const adminUserRole = await RepositoryBase.getResourceById(AdminRole, { id: roleId });
+			const adminUserRole = await RepositoryBase.getResourceById(AdminRole, roleId);
 
 			if (!adminUserRole) {
 				res.status(403).json({ message: 'Unauthorized Access' });

@@ -66,7 +66,7 @@ export default class PatientTokenController {
 			const { id } = req.params;
 			const { action } = req.body; // 'call', 'complete', 'cancel'
 
-			const token = await RepositoryBase.getResourceById(PatientToken, { id });
+			const token = await RepositoryBase.getResourceById(PatientToken, id);
 			if (!token) return res.status(404).json({ message: 'Token not found' });
 
 			switch (action) {

@@ -19,10 +19,11 @@ import { connectMongo } from './database/mongoose-data-source';
 // app configs
 const app: Application = express();
 const port: number = parseInt(process.env.PORT || '8001');
+console.log("Running on port : ", port)
 
 // server-route
 app.get('/', (req, res) => {
-	res.send(`<html><body>SWASTHIQ ADMIN API SERVICE IS RUNNING</body></html>`);
+	res.send(`<html><body>CONTENT CUE ADMIN API SERVICE IS RUNNING</body></html>`);
 });
 
 // rate-limit
@@ -34,7 +35,6 @@ app.use(cors({ allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'A
 app.use(express.urlencoded({ extended: true }));
 
 app.use(express.json({ limit: '100mb' }));
-
 app.use(
 	helmet({
 		contentSecurityPolicy: {

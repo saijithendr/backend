@@ -6,7 +6,7 @@
 	"editor.formatOnSave": true,
 	"editor.formatOnPaste": true,
 	"editor.formatOnType": true,
-	"files.autoSave": "off",
+	"files.autoSave": "afterDelay",
 	"tslint.alwaysShowRuleFailuresAsWarnings": true,
 	"tslint.alwaysShowStatus": true,
 	"tslint.autoFixOnSave": true,

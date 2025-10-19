@@ -2,21 +2,21 @@ version: '3.3'
 
 services:
   postgres:
-    container_name: swasthiq-postgres
-    image: postgres
+    container_name: contentcue-postgres
+    image: postgres:latest
     ports:
       - '5462:5432'
     environment:
-      POSTGRES_PASSWORD: swasthiqsecretpassword
-      POSTGRES_DB: swasthiq
+      POSTGRES_PASSWORD: contentcuesecretpassword
+      POSTGRES_DB: contentcue
     volumes:
       - type: volume
         source: postgres
         target: /var/lib/postgresql/data
 
   mongodb:
-    container_name: swasthiq-mongo
-    image: mongo
+    container_name: contentcue-mongo
+    image: mongo:latest
     ports:
       - '47017:27017'
     environment:
